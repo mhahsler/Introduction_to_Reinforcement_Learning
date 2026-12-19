@@ -7835,7 +7835,47 @@ a.anchor-link {
 <ul>
 <li>You <strong>can use AI</strong> to help you debug and write small pieces of code.</li>
 </ul>
-<p>Instruction: Complete this notebook, run all cells, convert to HTML and upload to Canvas.</p>
+<p>Instructions:</p>
+<ul>
+<li>Complete this notebook. Use <strong>Restart kernel and run all cells</strong> before you export, so that all cells are executed in order and no output is stale.</li>
+<li>Convert the notebook to HTML and upload both the <code>.ipynb</code> and the HTML file to Canvas. Late submissions follow the course late policy.</li>
+<li>Write your explanations in the text cells in your own words. Short comments in code do not replace the requested explanations.</li>
+<li>Everything that is graded must be visible in the stored output of your notebook: tables, plots and videos. A link to a file on your computer does not count.</li>
+</ul>
+<h3 id="Requirements-at-a-glance">Requirements at a glance<a class="anchor-link" href="#Requirements-at-a-glance">¶</a></h3><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-Maze</td>
+<td>Use the L-Maze environment from <code>gym_classics2</code> linked in Task 1 (do not replace it with your own maze).</td>
+</tr>
+<tr>
+<td>Lunar Lander comparison</td>
+<td>At least <strong>4 different settings</strong> of the tile coder/learning algorithm, each trained with at least <strong>3 different random seeds</strong>.</td>
+</tr>
+<tr>
+<td>Reward shaping</td>
+<td>At least <strong>one reward-shaping variant</strong> compared to the standard reward.</td>
+</tr>
+<tr>
+<td>Evaluation</td>
+<td>Evaluate each trained policy greedily on a <strong>fixed set of at least 20 evaluation episodes with seeds not used for training</strong>. Select the best setting using these results, not using the training returns.</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Gymnasium considers a mean return of <strong>200</strong> as solved. Report how close you get and explain any gap. Missing the target will not reduce your grade if your implementation and analysis are sound.</td>
+</tr>
+<tr>
+<td>Plots and video</td>
+<td>A labeled plot of episode return during training and an <strong>embedded</strong> video of your best policy.</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -7916,12 +7956,23 @@ a.anchor-link {
 </div>
 </div>
 </div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=91478e5a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>This downloads the display recorder and the hashed tile coder for the lunar lander task.</p>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c00b3342">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># download if missing</span>
@@ -7932,8 +7983,13 @@ a.anchor-link {
     <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
         <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">base_url</span> <span class="o">+</span> <span class="n">file</span><span class="p">,</span> <span class="n">file</span><span class="p">)</span>
 
-<span class="n">download</span><span class="p">(</span><span class="s2">"gymnasium_display_recorder.py"</span><span class="p">,</span> 
-         <span class="s2">"https://raw.githubusercontent.com/mhahsler/Introduction_to_Reinforcement_Learning/refs/heads/main/common/"</span><span class="p">)</span>
+<span class="n">COMMON</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/mhahsler/Introduction_to_Reinforcement_Learning/refs/heads/main/common/"</span>
+
+<span class="c1"># Embed videos from Gymnasium environments in Jupyter notebooks.</span>
+<span class="n">download</span><span class="p">(</span><span class="s2">"gymnasium_display_recorder.py"</span><span class="p">,</span> <span class="n">COMMON</span><span class="p">)</span>
+
+<span class="c1"># Sutton's tile coding software (used in Task 2). Use this copy so that everybody uses the same version.</span>
+<span class="n">download</span><span class="p">(</span><span class="s2">"tiles3.py"</span><span class="p">,</span> <span class="n">COMMON</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7946,9 +8002,16 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Task-1:-Implement-Tile-Coding">Task 1: Implement Tile Coding<a class="anchor-link" href="#Task-1:-Implement-Tile-Coding">¶</a></h2><p>The Lunar Lander problem is difficult, start with the simple <a href="https://colab.research.google.com/github/mhahsler/Introduction_to_Reinforcement_Learning/blob/master/Approximation/Fourier_basis_features_L_maze.ipynb">L-Maze</a> and replace
-the Fourier basis features with tile coding (see slides/textbook).</p>
-<h3 id="Tile-Coder">Tile Coder<a class="anchor-link" href="#Tile-Coder">¶</a></h3><p>Implement a simple 2D tile coder and show a few examples of how locations in the L-Maze are encoded and explain what it means.</p>
+<h2 id="Task-1:-Implement-Tile-Coding-%5B20-pts%5D">Task 1: Implement Tile Coding [20 pts]<a class="anchor-link" href="#Task-1:-Implement-Tile-Coding-%5B20-pts%5D">¶</a></h2><p>The Lunar Lander problem is difficult, start with the simple <a href="https://colab.research.google.com/github/mhahsler/Introduction_to_Reinforcement_Learning/blob/master/Approximation/Fourier_basis_features_L_maze.ipynb">L-Maze</a> and replace
+the Fourier basis features with tile coding (see slides/textbook). Use the L-Maze environment from the linked notebook.</p>
+<h3 id="Tile-Coder">Tile Coder<a class="anchor-link" href="#Tile-Coder">¶</a></h3><p>Implement a simple 2D tile coder with several offset tilings. The number of tilings, the tile width and the offsets should be parameters.
+Show examples of how locations in the L-Maze are encoded. Your examples should include:</p>
+<ul>
+<li>two <strong>neighboring</strong> locations,</li>
+<li>two locations that are <strong>far apart</strong>, and</li>
+<li>a location next to a <strong>wall</strong> (what does the coder do about the wall?).</li>
+</ul>
+<p>Explain in your own words: What are the active tiles? Which tiles do two neighboring locations share and why does this matter for generalization? What happens when you make tiles wider or add more tilings?</p>
 </div>
 </div>
 </div>
@@ -8012,7 +8075,12 @@ the Fourier basis features with tile coding (see slides/textbook).</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Experiments">Experiments<a class="anchor-link" href="#Experiments">¶</a></h3><p>Experiment with different parameters and settings for the tile coder. What settings work the best? Show the path found by your code using the best setting.</p>
+<h3 id="Experiments">Experiments<a class="anchor-link" href="#Experiments">¶</a></h3><p>Experiment with different parameters and settings for the tile coder.</p>
+<ul>
+<li>Compare at least <strong>4 settings</strong> (e.g., different numbers of tilings and tile widths; also consider the step size).</li>
+<li>Use at least <strong>3 random seeds</strong> for each setting. Report results as a <strong>table</strong> (the setting, number of features/tiles used, and a performance measure, e.g., steps to the goal or return).</li>
+<li>Which setting works best? Show the path found by your code using the best setting.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -8037,7 +8105,7 @@ the Fourier basis features with tile coding (see slides/textbook).</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>What were the most important things you learned.</p>
+<p>What were the most important things you learned? Base your answer on your results above. Consider how the number of tilings and the tile size affect generalization and learning speed, and why the step size is usually divided by the number of tilings.</p>
 </div>
 </div>
 </div>
@@ -8059,9 +8127,9 @@ the Fourier basis features with tile coding (see slides/textbook).</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Task-2:-Use-Tile-Coding-for-the-Lunar-Lander-Environment">Task 2: Use Tile Coding for the Lunar Lander Environment<a class="anchor-link" href="#Task-2:-Use-Tile-Coding-for-the-Lunar-Lander-Environment">¶</a></h2><p>Tile coding is a very popular choice to deal with continuous state spaces.
+<h2 id="Task-2:-Use-Tile-Coding-for-the-Lunar-Lander-Environment-%5B50-pts%5D">Task 2: Use Tile Coding for the Lunar Lander Environment [50 pts]<a class="anchor-link" href="#Task-2:-Use-Tile-Coding-for-the-Lunar-Lander-Environment-%5B50-pts%5D">¶</a></h2><p>Tile coding is a very popular choice to deal with continuous state spaces.
 Apply tile coding to the <a href="https://colab.research.google.com/github/mhahsler/Introduction_to_Reinforcement_Learning/blob/master/Intro/lunar_lander.ipynb">Lunar Lander Environment we have used in the introduction</a>.</p>
-<h3 id="Tile-Coder-for-High-Dimensional-Observations">Tile Coder for High-Dimensional Observations<a class="anchor-link" href="#Tile-Coder-for-High-Dimensional-Observations">¶</a></h3><p>The state space is high-dimensional and continuous. Discuss why high-dimensional observations are an issue for tile coding.</p>
+<h3 id="Tile-Coder-for-High-Dimensional-Observations">Tile Coder for High-Dimensional Observations<a class="anchor-link" href="#Tile-Coder-for-High-Dimensional-Observations">¶</a></h3><p>The state space is high-dimensional and continuous. Discuss why high-dimensional observations are an issue for tile coding. Your answer should explain how the number of tiles grows with the number of dimensions and what that means for memory.</p>
 </div>
 </div>
 </div>
@@ -8085,8 +8153,13 @@ Apply tile coding to the <a href="https://colab.research.google.com/github/mhahs
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>In high-dimensional observation spaces only a small number of states are encountered frequently
 if we follow a (near) optimal policy. Essentially, only states on the optimal path will be visited.
-It is typically fine to make small mistakes for states that are rarely encountered using our policy. This idea can be implemented by index hash tables. This idea is implemented in Richard Sutton' s Tile Coding Software <a href="tiles3.py">tiles3.py</a>. You should read the <a href="http://incompleteideas.net/tiles/tiles3.html">manual</a> and an <a href="tiles3_ChatGPT.md">explanation of the code</a> created with ChatGPT.</p>
-<p>Add the  tile coder (you can directly use Sutton's implementation) here and add a few examples that show how you scale the lunar lander observations and how they are coded by the tile coder.</p>
+It is typically fine to make small mistakes for states that are rarely encountered using our policy. This idea can be implemented by index hash tables. This idea is implemented in Richard Sutton' s Tile Coding Software <a href="tiles3.py">tiles3.py</a> (downloaded in the setup cell). You should read the <a href="http://incompleteideas.net/tiles/tiles3.html">manual</a> and an <a href="tiles3_ChatGPT.md">explanation of the code</a> created with ChatGPT.</p>
+<p>Add the tile coder (you can directly use Sutton's implementation) here and add a few examples that show how you scale the lunar lander observations and how they are coded by the tile coder. Explain:</p>
+<ul>
+<li>how you scale each of the 8 observations and why you chose these ranges,</li>
+<li>how you handle the two binary leg-contact observations, and</li>
+<li>how you chose the size of the index hash table.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -8105,6 +8178,18 @@ It is typically fine to make small mistakes for states that are rarely encounter
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e837e85c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Note: Since the tile coder returns the ids of the active tiles, it would be good to implement Sarsa(0) so it can directly operate
+using this sparse feature representation. You can base the implementation on the code from class.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fd6b0aa2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -8114,16 +8199,28 @@ It is typically fine to make small mistakes for states that are rarely encounter
 <h3 id="Experiments">Experiments<a class="anchor-link" href="#Experiments">¶</a></h3><p>Experiment with semi-gradient Sarsa(0) and different number of tilings, tile sizes and other learning algorithm hyper parameters.</p>
 <p>Some hints:</p>
 <ul>
-<li>Scaling the observations has a big impact since it controls how many tiles the coder uses and how far local generalization reaches.</li>
-<li>This will take 1000s of episodes and quite some time to learn.</li>
+<li>Preprocessing and scaling the observations has a big impact since it controls how many tiles the coder
+uses and how far local generalization reaches.</li>
+<li>It is common to use 10 or more tilings.</li>
+<li>If learning is not stable, then maybe you need to reduce the learning rate.</li>
+<li>Learning will take 1000s of episodes and quite some time.</li>
+<li>A common failure mode in Lunar Lander is that the agent learns to hover near the ground rather than risk a crash.
+Watch out for this behavior.</li>
 </ul>
-<p>Make sure you have a comparison tables that include:</p>
+<p><strong>Required experiments:</strong></p>
+<ol>
+<li><strong>Tile coder and learning settings:</strong> Compare at least <strong>4 settings</strong> (e.g., number of tilings, tile widths, step size, ε schedule). Train each with at least <strong>3 random seeds</strong>.</li>
+<li><strong>Reward shaping:</strong> Compare your best setting with at least <strong>one reward-shaping variant</strong> (e.g., a penalty for each step or for hovering/not landing, or a bonus for landing). Describe exactly how you changed the reward. Evaluate all policies on the <strong>original</strong> environment reward so the results are comparable.</li>
+<li><strong>Fair evaluation:</strong> After training, evaluate each policy greedily on a fixed set of at least <strong>20 evaluation episodes with seeds that were not used for training</strong>. Choose your best setting based on these evaluation results.</li>
+</ol>
+<p>Make sure you have a comparison table that includes:</p>
 <ul>
-<li>The used settings</li>
-<li>Reached episode returns</li>
+<li>The settings used (including the reward variant)</li>
 <li>How many entries the tile coder uses</li>
+<li>The evaluation return (mean and standard deviation over seeds and evaluation episodes)</li>
 </ul>
-<p>Add a video of the lunar lander using you best policy.</p>
+<p>For your best model(s), add a <strong>labeled plot of the episode return during training</strong> (episode number on the x-axis, e.g., with a moving average) and an <strong>embedded video</strong> of the lunar lander using your best policy. The video must show the best policy evaluated in the table and not a hand-picked episode; if you pick an episode, say how you picked it.</p>
+<p>The target is a mean return of 200. Report how close you got.</p>
 </div>
 </div>
 </div>
@@ -8148,7 +8245,7 @@ It is typically fine to make small mistakes for states that are rarely encounter
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Task-3:-Discussion">Task 3: Discussion<a class="anchor-link" href="#Task-3:-Discussion">¶</a></h2>
+<h2 id="Task-3:-Discussion-%5B20-pts%5D">Task 3: Discussion [20 pts]<a class="anchor-link" href="#Task-3:-Discussion-%5B20-pts%5D">¶</a></h2>
 </div>
 </div>
 </div>
@@ -8159,7 +8256,7 @@ It is typically fine to make small mistakes for states that are rarely encounter
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Discuss what worked and what did not work.</p>
+<p>Discuss what worked and what did not work. Refer to numbers from your tables and plots. Cover the effect of tile coder settings and scaling, the learning parameters, and reward shaping. Did you observe the hovering failure mode? What would you try next?</p>
 </div>
 </div>
 </div>
@@ -8182,7 +8279,7 @@ It is typically fine to make small mistakes for states that are rarely encounter
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>A simple reward structure for the Lunar Lander problem would be +100 for landing and -100 for crashing. However,
-the <a href="https://gymnasium.farama.org/environments/box2d/lunar_lander/">reward structure for the Lunar Lander</a> is more complicated. Why is that? Read the introduction for <a href="https://arxiv.org/abs/2408.10215">Comprehensive Overview of Reward Engineering and Shaping in Advancing Reinforcement Learning Applications</a> and try to explain why this reward structure was chosen.</p>
+the <a href="https://gymnasium.farama.org/environments/box2d/lunar_lander/">reward structure for the Lunar Lander</a> is more complicated. Why is that? Read the introduction for <a href="https://arxiv.org/abs/2408.10215">Comprehensive Overview of Reward Engineering and Shaping in Advancing Reinforcement Learning Applications</a> and try to explain why this reward structure was chosen. Relate the reward terms to the problems of sparse rewards and credit assignment, and connect your answer to what you saw in your own reward-shaping experiment.</p>
 </div>
 </div>
 </div>
@@ -8194,6 +8291,17 @@ the <a href="https://gymnasium.farama.org/environments/box2d/lunar_lander/">rewa
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><code>&lt;Add your discussion&gt;</code></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c839bb9">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Optional-Extra-Credit-%5B+10-pts-bonus%5D">Optional Extra Credit [+10 pts bonus]<a class="anchor-link" href="#Optional-Extra-Credit-%5B+10-pts-bonus%5D">¶</a></h2><p>For up to bonus points you can extend your work, e.g., with an n-step Sarsa or Sarsa(λ) variant using the same sparse tile coder, or with a careful study of hash collisions. Compare it with your Sarsa(0) results using the same evaluation protocol.</p>
 </div>
 </div>
 </div>
